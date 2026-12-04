@@ -1,0 +1,16 @@
+pymupdf>=1.24
+pillow>=10.0
+numpy>=1.26
+rapidocr>=3.0
+openpyxl>=3.1
+pandas>=2.2
+streamlit>=1.40
+pydantic>=2.0
+pyyaml>=6.0
+pytest>=8.0
+
+# OCR 推理后端（二选一，setup.bat 会自动处理）
+# Windows 有独显：DirectML 加速（推荐）
+onnxruntime-directml>=1.18 ; sys_platform == "win32"
+# 无独显 / 非 Windows：CPU
+onnxruntime>=1.18 ; sys_platform != "win32"

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 虚拟环境
+.venv/
+
+# 识别缓存与报价输出（含图纸信息，不入库）
+data/cache/
+data/output/
+
+# 人工修正记录（按需保留在本机，不纳入版本管理）
+data/overrides.json
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

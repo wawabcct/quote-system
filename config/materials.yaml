@@ -1,0 +1,21 @@
+# 材料参数（占位值，请按实际采购/财务数据替换）
+# density_g_cm3: 密度 g/cm³
+# price_per_kg: 材料单价 元/kg
+materials:
+  RBSIC:
+    label: 反应烧结碳化硅 RBSiC
+    aliases: ["RBSIC", "RBSiC", "RBSC", "反应烧结"]
+    density_g_cm3: 3.05
+    price_per_kg: 30.0
+  SSIC:
+    label: 无压烧结碳化硅 SSiC
+    aliases: ["SSIC", "SSiC", "无压烧结"]
+    density_g_cm3: 3.15
+    price_per_kg: 40.0
+  SSIC_G:
+    label: 含碳 SSiC+G
+    aliases: ["SSIC+G", "SSiC+G", "SSICG"]
+    density_g_cm3: 3.12
+    price_per_kg: 45.0
+
+default_material: RBSIC
