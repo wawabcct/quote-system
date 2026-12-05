@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
@@ -21,6 +22,10 @@ from src import overrides
 st.set_page_config(page_title="图纸智能报价", page_icon="📐", layout="wide")
 
 DEFAULT_FOLDER = r"D:\MLLM - FDE练手项目\DX101A"
+if not Path(DEFAULT_FOLDER).exists():
+    # 换机器/打包分发后没有该目录，默认指向桌面，避免空白路径
+    _desktop = Path.home() / "Desktop"
+    DEFAULT_FOLDER = str(_desktop if _desktop.exists() else Path.home())
 
 
 @st.cache_resource
@@ -157,6 +162,14 @@ def main():
             st.caption(f"**{k}**　ρ={v.get('density_g_cm3')} g/cm³　{v.get('price_per_kg')} 元/kg")
         st.caption("精度系数：" + "、".join(f"IT{x['grade']}×{x['coeff']}" for x in cfg["pricing"].get("precision_coeff", [])))
         st.caption("⚠️ 参数为占位值，正式报价前请在 config 中替换")
+
+        st.divider()
+        st.caption(f"报价单保存位置：\n{OUTPUT_DIR}")
+        if st.button("打开报价单文件夹", use_container_width=True):
+            try:
+                os.startfile(str(OUTPUT_DIR))  # type: ignore[attr-defined]
+            except Exception as e:
+                st.warning(f"无法打开文件夹：{e}")
 
     results = st.session_state.results
     if not results:

@@ -12,24 +12,50 @@ from .ingest import iter_tiles, to_np
 from .models import TextLine
 
 _ENGINE = None
+_CPU_ENGINE = None
+
+
+def _build_engine(use_dml: bool):
+    from rapidocr import RapidOCR
+
+    params = {"Global.log_level": "error"}
+    if use_dml:
+        params["EngineConfig.onnxruntime.use_dml"] = True
+    return RapidOCR(params=params)
 
 
 def _get_engine(use_gpu: bool = True):
     global _ENGINE
     if _ENGINE is None:
-        from rapidocr import RapidOCR
-
-        params = {"Global.log_level": "error"}
+        use_dml = False
         if use_gpu:
             try:
                 import onnxruntime as ort
 
-                if "DmlExecutionProvider" in ort.get_available_providers():
-                    params["EngineConfig.onnxruntime.use_dml"] = True
+                use_dml = "DmlExecutionProvider" in ort.get_available_providers()
             except Exception:
-                pass
-        _ENGINE = RapidOCR(params=params)
+                use_dml = False
+        _ENGINE = _build_engine(use_dml)
     return _ENGINE
+
+
+def _get_cpu_engine():
+    """DirectML 不可用/推理失败时的 CPU 兜底引擎（onnxruntime 自带 CPU EP）。"""
+    global _CPU_ENGINE
+    if _CPU_ENGINE is None:
+        _CPU_ENGINE = _build_engine(False)
+    return _CPU_ENGINE
+
+
+def _infer(arr):
+    """推理；DirectML 报错时自动降级到 CPU，并永久切换到 CPU 引擎。"""
+    global _ENGINE
+    engine = _get_engine(True)
+    try:
+        return engine(arr)
+    except Exception:
+        _ENGINE = _get_cpu_engine()
+        return _ENGINE(arr)
 
 
 # ---------------------------------------------------------------- RapidOCR 兼容层
@@ -180,7 +206,7 @@ def ocr_image(
         for angle in angles:
             arr = _rotate_np(base, angle)
             try:
-                res = engine(arr)
+                res = _infer(arr)
             except Exception:
                 continue
             for box, text, score in _parse_result(res):

@@ -7,6 +7,33 @@
 
 ---
 
+## 0. 仓库与版本管理
+
+- GitHub 仓库（**私有**）：<https://github.com/wawabcct/quote-system>
+- 主分支：`main`；提交信息用中文简述本次改动。
+- 纳入版本管理：源码、`config/`、`tests/`、启动脚本、`data/overrides.json`（人工修正记录，随仓库同步）。
+- 忽略（不入库）：`.venv/`、`data/cache/`、`data/output/`、`data/logs/`、`build/`、`dist/`、`installer/output/`。
+- 克隆恢复：
+
+```powershell
+git clone https://github.com/wawabcct/quote-system.git
+cd quote-system
+setup.bat          # 建虚拟环境并安装依赖
+```
+
+日常提交：
+
+```powershell
+git add -A
+git commit -m "说明本次改动"
+git push
+```
+
+> 说明：`data/overrides.json` 记录人工修正过的外径/内径/高/材质，已纳入版本管理，
+> 换机克隆后仍然生效；`data/cache/` 与 `data/output/` 为可再生成的中间产物，不提交。
+
+---
+
 ## 1. 快速开始
 
 ```bat
@@ -101,7 +128,7 @@ precision_coeff:
 **这类图纸必须人工核对三个尺寸后导出。**
 
 人工修改会按文件名写入 `data/overrides.json`，下次识别自动套用，不用重复录入。
-如需重新自动识别，删除该文件即可。
+该文件已纳入版本管理；如需重新自动识别，删除对应条目或整个文件即可。
 
 置信度低于 0.80 的尺寸项在 Excel 中会标黄，建议人工核对。
 
@@ -113,6 +140,9 @@ precision_coeff:
 quote-system/
 ├─ app.py                 Streamlit 界面
 ├─ cli.py                 批量命令行
+├─ launcher.py            桌面启动器（选端口 + 自动开浏览器，打包入口）
+├─ build_win.ps1          PyInstaller 打包脚本
+├─ installer/             Inno Setup 安装包脚本
 ├─ setup.bat / 启动.bat / 命令行报价.bat
 ├─ config/
 │   ├─ materials.yaml     密度、单价
@@ -160,3 +190,35 @@ quote-system/
 ```
 
 覆盖：公差解析、工艺尺寸识别、噪声过滤、圆环体积、IT 定级、系数查表。
+
+---
+
+## 8. 打包与分发（免安装版 / 安装包）
+
+面向**没有 Python 的 Windows 电脑**，提供两种交付：
+
+| 形式 | 入口 | 说明 |
+|---|---|---|
+| 绿色免安装版 | `dist\QuoteSystem\QuoteSystem.exe`（打包为 `dist\QuoteSystem_portable.zip`） | 解压即用，数据写在 exe 同目录 `data/` |
+| 安装包 | `installer\output\报价系统安装包.exe` | 装到当前用户，桌面/开始菜单快捷方式，数据写在 `%LOCALAPPDATA%\QuoteSystem\data` |
+
+**打包步骤**
+
+```powershell
+setup.bat                                   # 首次准备开发环境
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+powershell -ExecutionPolicy Bypass -File .\build_win.ps1
+```
+
+- `build_win.ps1` 用 PyInstaller `--onedir` 收集 Streamlit、RapidOCR（含 ONNX 模型）、
+  onnxruntime（含 DirectML）等依赖，产物在 `dist\QuoteSystem\`。
+- 再安装 [Inno Setup](https://jrsoftware.org/isdl.php)，编译 `installer\quote.iss` 生成安装包。
+
+**运行数据位置**
+
+- `config/`（密度、单价、精度系数）：绿色版在 exe 旁 `config/`；安装版在 `%LOCALAPPDATA%\QuoteSystem\config\`。
+- `data/`（缓存、报价单、`overrides.json`）：同上对应目录，均在用户可写位置，无需管理员权限。
+- 界面左侧「打开报价单文件夹」可直接定位导出的 Excel。
+- OCR 推理：**DirectML 优先，失败自动降级 CPU**，无独显机器也能运行。
+
+**注意**：打包产物（`build/`、`dist/`、`installer/output/`）和 `*.zip` 已在 `.gitignore` 中排除，不提交到仓库。

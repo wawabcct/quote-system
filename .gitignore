@@ -9,9 +9,17 @@ __pycache__/
 # 识别缓存与报价输出（含图纸信息，不入库）
 data/cache/
 data/output/
+data/logs/
 
-# 人工修正记录（按需保留在本机，不纳入版本管理）
-data/overrides.json
+# 人工修正记录：纳入版本管理（随仓库同步），勿忽略
+
+# 打包产物
+build/
+dist/
+installer/output/
+*.zip
+build_log*.txt
+*.spec
 
 # 编辑器 / 系统
 .vscode/
