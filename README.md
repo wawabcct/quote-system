@@ -214,6 +214,18 @@ powershell -ExecutionPolicy Bypass -File .\build_win.ps1
   onnxruntime（含 DirectML）等依赖，产物在 `dist\QuoteSystem\`。
 - 再安装 [Inno Setup](https://jrsoftware.org/isdl.php)，编译 `installer\quote.iss` 生成安装包。
 
+**一键同步（推荐）**
+
+每次版本更新，一条命令完成「构建 → 更新本地可运行目录 → 提交推送 GitHub → 打版本标签 → 上传 Release」：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\sync_release.ps1 -Version v1.0.1
+```
+
+- 本地可运行目录：`D:\MLLM - FDE练手项目\报价系统\QuoteSystem.exe`（绿色版，双击即用；更新时保留用户 `config/` 与 `data/`）。
+- 产物同时上传到 GitHub Releases：绿色 zip + 安装包。
+- 仅重发已有产物、不重新构建时加 `-SkipBuild`。
+
 **运行数据位置**
 
 - `config/`（密度、单价、精度系数）：绿色版在 exe 旁 `config/`；安装版在 `%LOCALAPPDATA%\QuoteSystem\config\`。
