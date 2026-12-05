@@ -223,7 +223,7 @@ powershell -ExecutionPolicy Bypass -File .\sync_release.ps1 -Version v1.0.1
 ```
 
 - 本地可运行目录：`D:\MLLM - FDE练手项目\报价系统\QuoteSystem.exe`（绿色版，双击即用；更新时保留用户 `config/` 与 `data/`）。
-- 产物同时上传到 GitHub Releases：绿色 zip + 安装包。
+- 产物同时上传到 GitHub Releases：`QuoteSystem_portable.zip`（绿色版）+ `QuoteSystem_Setup.exe`（安装包）。
 - 仅重发已有产物、不重新构建时加 `-SkipBuild`。
 
 **运行数据位置**

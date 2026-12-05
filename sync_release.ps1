@@ -67,8 +67,12 @@ if (-not $tagExists) {
 }
 
 # 6. GitHub Release (upload assets)
+# gh CLI does not handle non-ASCII asset filenames (uploads as default.exe),
+# so upload an ASCII-named copy of the installer.
 Write-Host "[6/6] GitHub Release..." -ForegroundColor Cyan
-$assets = @($zip, $installer.FullName)
+$installerAscii = Join-Path $root "dist\QuoteSystem_Setup.exe"
+Copy-Item $installer.FullName $installerAscii -Force
+$assets = @($zip, $installerAscii)
 $exists = & gh release view $Version 2>$null
 if ($LASTEXITCODE -eq 0) {
     & gh release upload $Version @assets --clobber
