@@ -51,6 +51,8 @@ New-Item -ItemType Directory -Force $localTarget | Out-Null
 $src = Join-Path $root "dist\QuoteSystem"
 $excludeDirs = @((Join-Path $src "config"), (Join-Path $src "data"))
 robocopy $src $localTarget /E /XD $excludeDirs /NFL /NDL /NJH /NJS /NP | Out-Null
+$rc = $LASTEXITCODE
+if ($rc -ge 8) { Write-Host "DEPLOY FAILED (robocopy exit $rc). Close QuoteSystem.exe and retry." -ForegroundColor Red; exit 1 }
 Set-Content -Path (Join-Path $localTarget "portable.flag") -Value "portable" -Encoding ASCII
 if (-not (Test-Path (Join-Path $localTarget "QuoteSystem.exe"))) { Write-Host "DEPLOY FAILED" -ForegroundColor Red; exit 1 }
 
