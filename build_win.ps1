@@ -32,7 +32,9 @@ $collectAll = @(
 $hidden = @(
     "streamlit.web.cli",
     "streamlit.runtime.scriptrunner.magic_funcs",
-    "onnxruntime.capi._pybind_state"
+    "onnxruntime.capi._pybind_state",
+    "tkinter",
+    "tkinter.filedialog"
 )
 
 $pyArgs = @(

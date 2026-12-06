@@ -73,11 +73,13 @@ Write-Host "[6/6] GitHub Release..." -ForegroundColor Cyan
 $installerAscii = Join-Path $root "dist\QuoteSystem_Setup.exe"
 Copy-Item $installer.FullName $installerAscii -Force
 $assets = @($zip, $installerAscii)
+$notes = (git log -1 --pretty=%B)
 $exists = & gh release view $Version 2>$null
 if ($LASTEXITCODE -eq 0) {
     & gh release upload $Version @assets --clobber
+    & gh release edit $Version --notes $notes
 } else {
-    & gh release create $Version --title $Version --notes "Automated release $Version" @assets
+    & gh release create $Version --title $Version --notes $notes @assets
 }
 
 Write-Host ""

@@ -91,6 +91,28 @@ def load_all() -> Dict[str, Any]:
     }
 
 
+def save_config(name: str, data: Dict[str, Any]) -> Path:
+    """把参数写回当前运行目录的配置（绿色版 exe 旁 / 安装版 LOCALAPPDATA）。"""
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    path = CONFIG_DIR / name
+    with path.open("w", encoding="utf-8") as f:
+        f.write("# 本文件由软件「参数设置」页生成；也可直接编辑后重启软件。\n")
+        yaml.safe_dump(data, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
+    return path
+
+
+def reset_config() -> list[str]:
+    """从内置默认配置恢复（开发态即仓库 config，无需复制）。"""
+    restored: list[str] = []
+    if CONFIG_DIR == BUNDLE_CONFIG_DIR:
+        return restored
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    for src in BUNDLE_CONFIG_DIR.glob("*.yaml"):
+        shutil.copy2(src, CONFIG_DIR / src.name)
+        restored.append(src.name)
+    return restored
+
+
 def _seed_defaults() -> None:
     """冻结/绿色环境下，把内置默认配置与修正记录复制到可写目录。"""
     try:

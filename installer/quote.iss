@@ -3,7 +3,7 @@
 ; 用 Inno Setup Compiler 打开本文件并 Build，产物在 installer\output
 
 #define AppName "图纸智能报价系统"
-#define AppVersion "1.0"
+#define AppVersion "1.1.0"
 #define AppPublisher "wawabcct"
 #define AppExe "QuoteSystem.exe"
 

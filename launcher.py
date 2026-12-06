@@ -68,6 +68,7 @@ def main() -> int:
         "--server.address=127.0.0.1",
         "--server.fileWatcherType=none",
         "--browser.gatherUsageStats=false",
+        "--client.toolbarMode=minimal",
     ]
 
     from streamlit.web import cli as stcli

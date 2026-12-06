@@ -5,7 +5,7 @@ import hashlib
 import json
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Sequence
 
 from .config import CACHE_DIR, ensure_dirs
 from .ingest import load_image
@@ -44,15 +44,17 @@ def process_drawing(
         try:
             data = json.loads(result_file.read_text(encoding="utf-8"))
             cached = DrawingResult.from_dict(data)
-            ov = overrides.get(path.name)
+            ov = overrides.get(path.name) or {}
             if ov:
                 cached = overrides.apply(cached, ov)
-                cached = reprice(
-                    cached, cfg,
-                    material_key=ov.get("material_key"),
-                    volume_override=ov.get("volume_override"),
-                    coeff_override=ov.get("coeff"),
-                )
+            # 即使命中识别缓存，也始终用当前参数重新计价，
+            # 这样在「参数设置」里改密度/单价/系数后能立即生效。
+            cached = reprice(
+                cached, cfg,
+                material_key=ov.get("material_key") or cached.material_key,
+                volume_override=cached.volume_override,
+                coeff_override=ov.get("coeff"),
+            )
             return cached
         except Exception:
             pass
@@ -162,6 +164,19 @@ def reprice(
             price += float(cfg.get("pricing", {}).get("fixed_fee_per_piece", 0.0) or 0.0)
             result.unit_price = round(price, 2)
     return result
+
+
+def repricing_from_cache(
+    results: Sequence[DrawingResult], cfg: Dict[str, Any]
+) -> List[DrawingResult]:
+    """参数变更后用缓存重新计价，不重新 OCR。"""
+    out: List[DrawingResult] = []
+    for r in results:
+        try:
+            out.append(process_drawing(r.file, cfg, use_cache=True))
+        except Exception:
+            out.append(r)
+    return out
 
 
 def process_folder(
