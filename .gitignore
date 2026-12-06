@@ -27,3 +27,4 @@ build_log*.txt
 .DS_Store
 Thumbs.db
 release_*.log
+sync_release*.log
