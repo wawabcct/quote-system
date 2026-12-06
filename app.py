@@ -16,8 +16,15 @@ from src.exporter import export_quote
 from src.folder_picker import pick_folder
 from src.geometry import ring_volume_cm3, weight_g
 from src.ingest import list_drawings
+from src.material import (
+    UNRECOGNIZED,
+    UNKNOWN_STATUS,
+    material_warning,
+    strip_material_warnings,
+)
 from src.models import DrawingResult
 from src.pipeline import process_drawing, repricing_from_cache, reprice
+from src.pricing import status_for
 from src import overrides
 
 st.set_page_config(page_title="图纸智能报价", page_icon="📐", layout="wide")
@@ -78,20 +85,27 @@ def build_table(results):
     rows = []
     for i, r in enumerate(results, 1):
         vol = r.volume_override or r.volume_cm3
-        m = mats.get(r.material_key, {})
-        density = m.get("density_g_cm3") or r.density or 0
-        price_kg = m.get("price_per_kg") or r.price_per_kg or 0
-        w = weight_g(vol, density) if vol else None
+        key = r.material_key if r.material_key in mats else ""
+        m = mats.get(key, {}) if key else {}
+        density = m.get("density_g_cm3") or (r.density if key else None)
+        price_kg = m.get("price_per_kg") or (r.price_per_kg if key else None)
+        w = weight_g(vol, density) if vol and density else None
         cost = round(w / 1000 * price_kg, 2) if w and price_kg else None
         coeff = r.coeff or 1.0
-        unit_price = round(max(cost * coeff + fixed_fee, min_price), 2) if cost is not None else None
+        if not key:
+            unit_price = 0.0
+        else:
+            unit_price = round(max(cost * coeff + fixed_fee, min_price), 2) if cost is not None else None
+        status = r.status
+        if not key and status != "识别失败":
+            status = UNKNOWN_STATUS
         rows.append({
             "序号": i,
             "文件": Path(r.file).name,
             "图号": r.drawing_no,
             "品号": r.part_no,
             "型号": r.model,
-            "材质": r.material_key or "",
+            "材质": key or UNRECOGNIZED,
             "规格": f"{r.od:g}*{r.id:g}*{r.height:g}" if r.od and r.id and r.height else "",
             "外径mm": r.od,
             "内径mm": r.id,
@@ -105,7 +119,7 @@ def build_table(results):
             "IT": r.it_grade,
             "报价系数": round(coeff, 2),
             "单价元/件": unit_price,
-            "状态": r.status,
+            "状态": status,
             "估算": "是" if r.spec_estimated else "",
             "备注": "；".join(r.warnings),
         })
@@ -119,8 +133,24 @@ def apply_edits(results, df, cfg):
         r = by_name.get(name)
         if not r:
             continue
-        mat = row.get("材质") or r.material_key
-        r.material_key = mat
+        raw_mat = row.get("材质")
+        if raw_mat is None or pd.isna(raw_mat) or str(raw_mat).strip() in ("", UNRECOGNIZED):
+            mat = ""
+        else:
+            mat = str(raw_mat).strip()
+        if mat and mat not in cfg.get("materials", {}).get("materials", {}):
+            mat = ""
+        if mat != (r.material_key or ""):
+            r.material_key = mat
+            r.material_source = "manual" if mat else "none"
+            r.warnings = strip_material_warnings(r.warnings)
+            warning = material_warning("none" if not mat else "manual", mat)
+            if warning:
+                r.warnings.append(warning)
+            material_changed = True
+        else:
+            r.material_key = mat
+            material_changed = False
         for key, attr in (("外径mm", "od"), ("内径mm", "id"), ("高mm", "height")):
             v = row.get(key)
             if v is not None and pd.notna(v) and float(v) > 0:
@@ -141,9 +171,17 @@ def apply_edits(results, df, cfg):
             user_coeff = manual_coeff
         reprice(r, cfg, material_key=r.material_key,
                 volume_override=r.volume_override, coeff_override=user_coeff)
+        if material_changed:
+            material_override = r.material_key or None
+        elif r.material_source == "manual":
+            material_override = r.material_key
+        else:
+            # 文件名/文件夹推断或图纸识别结果不写成人工修正，
+            # 保留“请核对”提示，避免下次启动被当成人工确认。
+            material_override = None
         overrides.update(name, {
             "od": r.od, "id": r.id, "height": r.height,
-            "material_key": r.material_key,
+            "material_key": material_override,
             "volume_override": r.volume_override,
             "coeff": user_coeff,
         })
@@ -237,26 +275,14 @@ def render_settings(cfg):
     )
 
     st.subheader("其他报价参数")
-    mat_options = [
-        str(v).strip() for v in edited_mats["材质代码"].tolist()
-        if pd.notna(v) and str(v).strip()
-    ]
-    if not mat_options:
-        mat_options = list(mats.keys())
-    current_default = cfg.get("materials", {}).get("default_material", mat_options[0])
-    if current_default not in mat_options:
-        mat_options.append(current_default)
+    st.caption("未识别材质将显示为「未识别」并按 0 元计价，需在报价单中人工选择材质后报价。")
 
-    c1, c2, c3 = st.columns(3)
-    default_mat = c1.selectbox(
-        "默认材质（未识别到材质时使用）", mat_options,
-        index=mat_options.index(current_default),
-    )
-    default_grade = c2.number_input(
+    c1, c2 = st.columns(2)
+    default_grade = c1.number_input(
         "默认精度等级", min_value=0, max_value=30,
         value=int(cfg.get("pricing", {}).get("default_grade", 11) or 11),
     )
-    round_digits = c3.number_input(
+    round_digits = c2.number_input(
         "金额保留小数位", min_value=0, max_value=6,
         value=int(cfg.get("pricing", {}).get("round_digits", 2) or 2),
     )
@@ -285,7 +311,6 @@ def render_settings(cfg):
             else:
                 materials_cfg = dict(cfg.get("materials") or {})
                 materials_cfg["materials"] = new_mats
-                materials_cfg["default_material"] = default_mat
                 pricing_cfg = dict(cfg.get("pricing") or {})
                 pricing_cfg["precision_coeff"] = new_coeffs
                 pricing_cfg.update({
@@ -395,7 +420,7 @@ def main():
 def render_quote(results, cfg):
     df = build_table(results)
     st.subheader("报价单（可直接修改 材质 / 外径 / 内径 / 高 / 体积覆盖 / 报价系数）")
-    st.caption("「估算」=是 表示图纸标题栏没有规格，外径/内径/高由尺寸自动推算，请核对后保存。")
+    st.caption("「估算」=是 表示图纸标题栏没有规格，外径/内径/高由尺寸自动推算，请核对后保存。未识别材质可在「材质」列下拉选择，单价会立即重算。")
     edited = st.data_editor(
         df,
         key="quote_editor",
@@ -404,7 +429,7 @@ def render_quote(results, cfg):
         column_config={
             "文件": st.column_config.TextColumn(width="medium", disabled=True),
             "材质": st.column_config.SelectboxColumn(
-                options=list(cfg["materials"].get("materials", {}).keys())
+                options=[UNRECOGNIZED] + list(cfg["materials"].get("materials", {}).keys())
             ),
             "外径mm": st.column_config.NumberColumn(min_value=0.0, step=0.01, format="%.2f"),
             "内径mm": st.column_config.NumberColumn(min_value=0.0, step=0.01, format="%.2f"),
@@ -425,23 +450,42 @@ def render_quote(results, cfg):
     min_price = float(pricing.get("min_unit_price", 0.0) or 0.0)
     recalc = edited.copy()
     for idx, row in recalc.iterrows():
-        m = mats.get(row["材质"], {})
-        density = m.get("density_g_cm3") or 0
-        price_kg = m.get("price_per_kg") or 0
+        raw_mat = row.get("材质")
+        if raw_mat is None or pd.isna(raw_mat) or str(raw_mat).strip() in ("", UNRECOGNIZED):
+            key = ""
+        else:
+            key = str(raw_mat).strip()
+        if key and key not in mats:
+            key = ""
+        m = mats.get(key, {}) if key else {}
+        density = m.get("density_g_cm3") if key else None
+        price_kg = m.get("price_per_kg") if key else None
         od, id_, h = row.get("外径mm"), row.get("内径mm"), row.get("高mm")
         vol = row["体积覆盖"] if pd.notna(row.get("体积覆盖")) and row["体积覆盖"] else ring_volume_cm3(od, id_, h)
-        w = weight_g(vol, density) if vol else None
+        w = weight_g(vol, density) if vol and density else None
         cost = round(w / 1000 * price_kg, 2) if w and price_kg else None
         coeff = row["报价系数"] if pd.notna(row["报价系数"]) else 1.0
         if od and id_ and h:
             recalc.at[idx, "规格"] = f"{float(od):g}*{float(id_):g}*{float(h):g}"
+        recalc.at[idx, "材质"] = key or UNRECOGNIZED
         recalc.at[idx, "体积cm³"] = round(vol, 2) if vol else None
         recalc.at[idx, "重量g"] = round(w, 1) if w else None
         recalc.at[idx, "材料单价元/kg"] = price_kg
         recalc.at[idx, "材料成本元"] = cost
-        recalc.at[idx, "单价元/件"] = round(max(cost * coeff + fixed_fee, min_price), 2) if cost is not None else None
-        if not vol:
-            recalc.at[idx, "状态"] = "待补参数"
+        if not key:
+            unit_price = 0.0
+        else:
+            unit_price = round(max(cost * coeff + fixed_fee, min_price), 2) if cost is not None else None
+        recalc.at[idx, "单价元/件"] = unit_price
+        base_warnings = strip_material_warnings(
+            [w for w in str(row.get("备注") or "").split("；") if w]
+        )
+        recalc.at[idx, "状态"] = status_for(
+            key,
+            unit_price,
+            str(row.get("估算") or "") == "是",
+            base_warnings,
+        )
 
     st.dataframe(
         recalc[["序号", "图号", "型号", "材质", "规格", "外径mm", "内径mm", "高mm",
@@ -453,6 +497,12 @@ def render_quote(results, cfg):
     c1.metric("图纸数量", len(recalc))
     c2.metric("合计金额（元/件）", f"{total:,.2f}")
     c3.metric("需复核", int((recalc["状态"] != "ok").sum()))
+    unknown_n = int((recalc["材质"] == UNRECOGNIZED).sum())
+    if unknown_n:
+        st.warning(
+            f"有 {unknown_n} 张图纸未识别材质，请在「材质」列选择材质；"
+            "未选择时单价按 0 元计。"
+        )
 
     if st.button("保存修改并导出 Excel", type="primary"):
         results = apply_edits(st.session_state.results, edited, cfg)
@@ -480,7 +530,7 @@ def render_detail(results):
         st.write(
             f"**图号** {r.drawing_no or '-'}　**品号** {r.part_no or '-'}　**型号** {r.model or '-'}"
         )
-        st.write(f"**材质** {r.material or '-'}　**规格** {r.spec_raw or '-'}　**单位** {r.unit or '-'}")
+        st.write(f"**材质** {r.material_key or UNRECOGNIZED}　**规格** {r.spec_raw or '-'}　**单位** {r.unit or '-'}")
         st.write(f"**体积** {r.effective_volume or '-'} cm³　**重量** {r.weight_g or '-'} g")
         if r.warnings:
             st.warning("；".join(r.warnings))

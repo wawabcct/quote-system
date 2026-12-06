@@ -8,7 +8,10 @@ from src import pipeline
 def _cfg(price=30.0, fee=0.0):
     return {
         "materials": {
-            "materials": {"RBSIC": {"density_g_cm3": 3.05, "price_per_kg": price}},
+            "materials": {
+                "RBSIC": {"density_g_cm3": 3.05, "price_per_kg": price},
+                "SSIC": {"density_g_cm3": 3.15, "price_per_kg": 40.0},
+            },
             "default_material": "RBSIC",
         },
         "pricing": {
@@ -56,3 +59,50 @@ def test_cache_hit_reprices_with_current_params(tmp_path, monkeypatch):
     assert out.price_per_kg == 99.0
     assert out.material_cost == round(out.weight_g / 1000 * 99.0, 2)
     assert out.unit_price == round(out.material_cost + 5.0, 2)
+
+
+def test_cache_hit_recovers_material_from_filename(tmp_path, monkeypatch):
+    img = tmp_path / "D-1877-551-D半成品 高密度 SSIC.jpg"
+    img.write_bytes(b"fake-image")
+
+    monkeypatch.setattr(pipeline, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(pipeline.overrides, "get", lambda name: {})
+
+    result_file, lines_file = pipeline._cache_paths(pipeline._cache_key(img))
+    lines_file.write_text("[]", encoding="utf-8")
+    # 旧缓存：图纸文字没有材质，material_key 被旧逻辑写成了默认 RBSIC
+    cached = DrawingResult(
+        file=str(img), material="", material_key="RBSIC",
+        od=100.0, id=50.0, height=20.0,
+    )
+    result_file.write_text(json.dumps(cached.to_dict(), ensure_ascii=False), encoding="utf-8")
+
+    out = pipeline.process_drawing(img, _cfg(), use_cache=True)
+
+    assert out.material_key == "SSIC"
+    assert out.material_source == "filename"
+    assert out.price_per_kg == 40.0
+    assert any("文件名" in w for w in out.warnings)
+
+
+def test_cache_hit_unknown_material_prices_zero(tmp_path, monkeypatch):
+    img = tmp_path / "drawing-01.jpg"
+    img.write_bytes(b"fake-image")
+
+    monkeypatch.setattr(pipeline, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(pipeline.overrides, "get", lambda name: {})
+
+    result_file, lines_file = pipeline._cache_paths(pipeline._cache_key(img))
+    lines_file.write_text("[]", encoding="utf-8")
+    cached = DrawingResult(
+        file=str(img), material="", material_key="RBSIC",
+        od=100.0, id=50.0, height=20.0,
+    )
+    result_file.write_text(json.dumps(cached.to_dict(), ensure_ascii=False), encoding="utf-8")
+
+    out = pipeline.process_drawing(img, _cfg(), use_cache=True)
+
+    assert out.material_key == ""
+    assert out.material_source == "none"
+    assert out.unit_price == 0.0
+    assert out.status == "未识别材质"

@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from .material import build_aliases, resolve_material, resolve_material_with_fallback
 from .models import TextLine
 from .ocr import normalize_text
 
@@ -88,19 +89,11 @@ def _pick_spec(lines: Sequence[TextLine], region: Sequence[TextLine]) -> Tuple[s
     return "", None, None, None
 
 
-def resolve_material(text: str, aliases: Dict[str, List[str]]) -> str:
-    up = text.upper()
-    for key, names in aliases.items():
-        for n in names:
-            if n.upper() in up:
-                return key
-    return ""
-
-
 def extract_fields(
     lines: Sequence[TextLine],
     cfg: dict,
     filename: str = "",
+    materials_cfg: Optional[dict] = None,
 ) -> Dict:
     tb = cfg.get("titleblock", {})
     xr = float(tb.get("x_min_ratio", 0.45))
@@ -112,8 +105,15 @@ def extract_fields(
 
     spec_raw, od, id_, h = _pick_spec(lines, pool)
 
-    aliases = cfg.get("fields", {}).get("material_aliases", {})
-    material_key = resolve_material(text_region, aliases) or resolve_material(text_all, aliases)
+    aliases = build_aliases(materials_cfg, cfg.get("fields", {}).get("material_aliases", {}))
+    text_material = resolve_material(text_region, aliases) or resolve_material(text_all, aliases)
+    path = Path(filename) if filename else None
+    folder = "" if not path or str(path.parent) in ("", ".") else path.parent.name
+    material_key, material_source = resolve_material_with_fallback(
+        "", path.stem if path else "", folder, aliases
+    )
+    if text_material:
+        material_key, material_source = text_material, "drawing"
 
     drawing_no = _field_from_text(text_region, LABELS["drawing_no"]) or _field_from_text(text_all, LABELS["drawing_no"])
     part_no = _field_from_text(text_region, LABELS["part_no"]) or _field_from_text(text_all, LABELS["part_no"])
@@ -158,7 +158,9 @@ def extract_fields(
         "part_no": part_no,
         "model": model,
         "unit": unit,
-        "material": material_key,
+        "material": text_material,
+        "material_key": material_key,
+        "material_source": material_source,
         "spec_raw": spec_raw,
         "od": od,
         "id": id_,

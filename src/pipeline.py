@@ -9,6 +9,12 @@ from typing import Any, Callable, Dict, List, Optional, Sequence
 
 from .config import CACHE_DIR, ensure_dirs
 from .ingest import load_image
+from .material import (
+    build_aliases,
+    material_warning,
+    resolve_material_with_fallback,
+    strip_material_warnings,
+)
 from .models import DrawingResult, TextLine
 from .ocr import ocr_image
 from .parser import parse_dimensions
@@ -29,6 +35,13 @@ def _cache_paths(key: str):
     return CACHE_DIR / f"{key}.json", CACHE_DIR / f"{key}.lines.json"
 
 
+def _material_aliases(cfg: Dict[str, Any]) -> Dict[str, List[str]]:
+    return build_aliases(
+        cfg.get("materials", {}),
+        cfg.get("drawing", {}).get("fields", {}).get("material_aliases", {}),
+    )
+
+
 def process_drawing(
     path: str | Path,
     cfg: Dict[str, Any],
@@ -47,11 +60,26 @@ def process_drawing(
             ov = overrides.get(path.name) or {}
             if ov:
                 cached = overrides.apply(cached, ov)
+
+            # 旧缓存可能把默认材质写进了 material_key；这里始终按
+            # 图纸文字 → 文件名 → 文件夹 → 人工 override 重新确定材质。
+            material_key, material_source = resolve_material_with_fallback(
+                cached.material, path.name, path.parent.name, _material_aliases(cfg)
+            )
+            if ov.get("material_key"):
+                material_key, material_source = ov["material_key"], "manual"
+            cached.material_key = material_key
+            cached.material_source = material_source
+            cached.warnings = strip_material_warnings(cached.warnings)
+            warning = material_warning(material_source, material_key)
+            if warning:
+                cached.warnings.append(warning)
+
             # 即使命中识别缓存，也始终用当前参数重新计价，
             # 这样在「参数设置」里改密度/单价/系数后能立即生效。
             cached = reprice(
                 cached, cfg,
-                material_key=ov.get("material_key") or cached.material_key,
+                material_key=material_key,
                 volume_override=cached.volume_override,
                 coeff_override=ov.get("coeff"),
             )
@@ -80,7 +108,7 @@ def process_drawing(
     if on_stage:
         on_stage("解析中", 0.7)
 
-    fields = extract_fields(lines, drawing_cfg, path.name)
+    fields = extract_fields(lines, drawing_cfg, str(path), cfg.get("materials", {}))
     items = parse_dimensions(lines, drawing_cfg.get("process_keywords", ["车", "磨", "铣"]))
 
     result = DrawingResult(
@@ -89,7 +117,8 @@ def process_drawing(
         part_no=fields["part_no"],
         model=fields["model"],
         material=fields["material"],
-        material_key=fields["material"],
+        material_key=fields["material_key"],
+        material_source=fields["material_source"],
         spec_raw=fields["spec_raw"],
         od=fields["od"],
         id=fields["id"],
@@ -98,9 +127,9 @@ def process_drawing(
         items=items,
         warnings=list(fields["warnings"]),
     )
-    # 英文模板可能只有 MATL 标签、没有可读材质，按默认材料算但要提示
-    if not fields["material"]:
-        result.warnings.append("未识别到材质，已按默认材料计价，请核对")
+    warning = material_warning(result.material_source, result.material_key)
+    if warning:
+        result.warnings.append(warning)
 
     # 标题栏没有规格时，用尺寸推算一个初值（界面可改，建议人工确认）
     if not (result.od and result.id and result.height):
@@ -116,6 +145,10 @@ def process_drawing(
     ov = overrides.get(path.name)
     if ov:
         result = overrides.apply(result, ov)
+        if ov.get("material_key"):
+            result.material_key = ov["material_key"]
+            result.material_source = "manual"
+            result.warnings = strip_material_warnings(result.warnings)
 
     result = apply_pricing(result, items, cfg.get("materials", {}), cfg.get("pricing", {}))
     if ov and ov.get("coeff") and result.material_cost is not None:
@@ -152,7 +185,7 @@ def reprice(
     coeff_override: Optional[float] = None,
 ) -> DrawingResult:
     """不重新识别，仅按新参数重算（界面改材质/体积/系数时用）。"""
-    if material_key:
+    if material_key is not None:
         result.material_key = material_key
     if volume_override is not None:
         result.volume_override = volume_override or None

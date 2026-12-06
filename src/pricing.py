@@ -4,17 +4,35 @@ from __future__ import annotations
 from typing import Any, Dict, Optional, Sequence
 
 from .geometry import ring_volume_cm3, weight_g
+from .material import UNKNOWN_STATUS
 from .models import DrawingResult, DimensionItem
 from .parser import tightest_tolerance
 from .precision import it_grade
 
 
 def get_material(materials_cfg: Dict[str, Any], key: str) -> Dict[str, Any]:
+    """按材质代码取参数；空代码或未知代码不回退默认材质。"""
     mats = materials_cfg.get("materials", {})
-    if key in mats:
+    if key and key in mats:
         return {"key": key, **mats[key]}
-    default = materials_cfg.get("default_material", "RBSIC")
-    return {"key": default, **mats.get(default, {})}
+    return {"key": ""}
+
+
+def status_for(
+    material_key: str,
+    unit_price: Optional[float],
+    spec_estimated: bool,
+    warnings: Sequence[str],
+) -> str:
+    if not material_key:
+        return UNKNOWN_STATUS
+    if unit_price is None:
+        return "待补参数"
+    if spec_estimated:
+        return "待确认"
+    if warnings:
+        return "需复核"
+    return "ok"
 
 
 def coeff_for_grade(grade: Optional[int], pricing_cfg: Dict[str, Any]) -> float:
@@ -39,7 +57,7 @@ def apply_pricing(
     pricing_cfg: Dict[str, Any],
 ) -> DrawingResult:
     mat = get_material(materials_cfg, result.material_key)
-    result.material_key = mat.get("key", result.material_key)
+    result.material_key = mat.get("key", "")
     result.density = mat.get("density_g_cm3")
     result.price_per_kg = mat.get("price_per_kg")
 
@@ -61,7 +79,10 @@ def apply_pricing(
     result.it_grade = it_grade(result.od or result.id or 100.0, tol)
     result.coeff = coeff_for_grade(result.it_grade, pricing_cfg)
 
-    if result.material_cost is not None:
+    if not result.material_key:
+        # 未识别材质：不自动套用默认材质，单价按 0 计，等待人工选择
+        result.unit_price = 0.0
+    elif result.material_cost is not None:
         price = result.material_cost * result.coeff
         price += float(pricing_cfg.get("fixed_fee_per_piece", 0.0) or 0.0)
         price = max(price, float(pricing_cfg.get("min_unit_price", 0.0) or 0.0))
@@ -69,12 +90,10 @@ def apply_pricing(
     else:
         result.unit_price = None
 
-    if result.unit_price is None:
-        result.status = "待补参数"
-    elif result.spec_estimated:
-        result.status = "待确认"
-    elif result.warnings:
-        result.status = "需复核"
-    else:
-        result.status = "ok"
+    result.status = status_for(
+        result.material_key,
+        result.unit_price,
+        result.spec_estimated,
+        result.warnings,
+    )
     return result

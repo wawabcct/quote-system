@@ -65,6 +65,7 @@ class DrawingResult:
     model: str = ""
     material: str = ""
     material_key: str = ""
+    material_source: str = ""
     spec_raw: str = ""
     spec_estimated: bool = False
     od: Optional[float] = None
