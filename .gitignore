@@ -26,3 +26,4 @@ build_log*.txt
 .idea/
 .DS_Store
 Thumbs.db
+release_*.log
