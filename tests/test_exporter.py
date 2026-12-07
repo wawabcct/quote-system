@@ -141,6 +141,16 @@ def test_inferred_material_warning_is_kept(tmp_path):
     assert "X" in ws[f"V{row}"].value
 
 
+def test_notes_do_not_show_zero_when_empty(tmp_path):
+    """选好材质后，内部备注/状态为空时不能显示 0。"""
+    out = export_quote([_sample()], tmp_path / "quote.xlsx", CFG)
+    ws = load_workbook(out)["报价单"]
+    row = DATA_START_ROW
+
+    assert f'IF(X{row}=""' in ws[f"V{row}"].value
+    assert f'IF(W{row}=""' in ws[f"T{row}"].value
+
+
 def test_parameter_sheet_lists_inputs(tmp_path):
     out = export_quote([_sample()], tmp_path / "quote.xlsx", CFG)
     ws = load_workbook(out)["参数说明"]

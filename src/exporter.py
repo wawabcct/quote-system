@@ -112,8 +112,8 @@ def _write_params_sheet(ws, cfg: Dict[str, Any], fixed_fee: float, min_price: fl
         ("材料单价元/kg (N列)", '=IF(E="未识别","",IFERROR(VLOOKUP(E,材料表,4,FALSE),""))'),
         ("材料成本元 (O列)", '=IF(OR(M="",N=""),"",ROUND(M/1000*N,2))'),
         ("单价元/件 (S列)", '=IF(OR(E="",E="未识别",O=""),0,ROUND(MAX(O*R+$B$3,$D$3),2))'),
-        ("状态 (T列)", '=IF(E="未识别","未识别材质",W列内部状态)'),
-        ("备注 (V列)", '=IF(E="未识别","未识别到材质，请人工选择材质后报价（当前单价按 0 计）",X列内部备注)'),
+        ("状态 (T列)", '=IF(E="未识别","未识别材质",IF(W="","",W列内部状态))'),
+        ("备注 (V列)", '=IF(E="未识别","未识别到材质，请人工选择材质后报价（当前单价按 0 计）",IF(X="","",X列内部备注))'),
         ("合计 (O/S列末行)", "=SUM(数据区)"),
     ]
     for label, formula in formula_rows:
@@ -308,11 +308,13 @@ def export_quote(results: Sequence[DrawingResult], path: str | Path, cfg: Dict[s
                 f'ROUND(MAX(O{row}*R{row}+$B$3,$D$3),2))',
                 # 状态：选材质后自动恢复内部状态；识别失败保持原状态
                 res.status if failed else
-                f'=IF($E{row}="{UNRECOGNIZED}","{UNKNOWN_STATUS}",W{row})',
+                f'=IF($E{row}="{UNRECOGNIZED}","{UNKNOWN_STATUS}",'
+                f'IF(W{row}="","",W{row}))',
                 "是" if res.spec_estimated else "",
                 # 备注：未识别时显示提示，选材质后恢复内部备注；识别失败保留异常信息
                 note if failed else
-                f'=IF($E{row}="{UNRECOGNIZED}","{unknown_prompt}",X{row})',
+                f'=IF($E{row}="{UNRECOGNIZED}","{unknown_prompt}",'
+                f'IF(X{row}="","",X{row}))',
                 base_status,
                 note,
             ],
