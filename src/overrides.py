@@ -13,7 +13,7 @@ from .config import DATA_DIR
 
 OVERRIDE_FILE = DATA_DIR / "overrides.json"
 
-_FIELDS = ("od", "id", "height", "material_key", "volume_override", "coeff")
+_FIELDS = ("od", "id", "height", "material_key", "material_source", "volume_override", "coeff")
 
 
 def load_all() -> Dict[str, Dict[str, Any]]:

@@ -42,6 +42,32 @@ def _material_aliases(cfg: Dict[str, Any]) -> Dict[str, List[str]]:
     )
 
 
+def _resolve_material_with_override(
+    path: Path,
+    cfg: Dict[str, Any],
+    text_material: str,
+    override: Optional[Dict[str, Any]],
+) -> tuple[str, str]:
+    """图纸文字 → 文件名 → 文件夹 → 人工 override。
+
+    旧版 overrides.json 没有 material_source 标记，且会把默认材质写进去；
+    当它与识别提示冲突时以识别提示为准，避免旧数据覆盖文件名里的 SSIC。
+    新版人工选择会写入 ``material_source: manual``，之后始终优先。
+    """
+    material_key, material_source = resolve_material_with_fallback(
+        text_material or "", path.name, path.parent.name, _material_aliases(cfg)
+    )
+    override = override or {}
+    override_key = override.get("material_key")
+    if override_key:
+        if override.get("material_source") == "manual":
+            return override_key, "manual"
+        # 旧版覆盖：无识别提示或与提示一致时沿用，冲突时采用识别结果
+        if not material_key or override_key == material_key:
+            return override_key, "manual"
+    return material_key, material_source
+
+
 def process_drawing(
     path: str | Path,
     cfg: Dict[str, Any],
@@ -63,11 +89,9 @@ def process_drawing(
 
             # 旧缓存可能把默认材质写进了 material_key；这里始终按
             # 图纸文字 → 文件名 → 文件夹 → 人工 override 重新确定材质。
-            material_key, material_source = resolve_material_with_fallback(
-                cached.material, path.name, path.parent.name, _material_aliases(cfg)
+            material_key, material_source = _resolve_material_with_override(
+                path, cfg, cached.material, ov
             )
-            if ov.get("material_key"):
-                material_key, material_source = ov["material_key"], "manual"
             cached.material_key = material_key
             cached.material_source = material_source
             cached.warnings = strip_material_warnings(cached.warnings)
@@ -127,9 +151,6 @@ def process_drawing(
         items=items,
         warnings=list(fields["warnings"]),
     )
-    warning = material_warning(result.material_source, result.material_key)
-    if warning:
-        result.warnings.append(warning)
 
     # 标题栏没有规格时，用尺寸推算一个初值（界面可改，建议人工确认）
     if not (result.od and result.id and result.height):
@@ -145,10 +166,16 @@ def process_drawing(
     ov = overrides.get(path.name)
     if ov:
         result = overrides.apply(result, ov)
-        if ov.get("material_key"):
-            result.material_key = ov["material_key"]
-            result.material_source = "manual"
-            result.warnings = strip_material_warnings(result.warnings)
+
+    material_key, material_source = _resolve_material_with_override(
+        path, cfg, result.material, ov
+    )
+    result.material_key = material_key
+    result.material_source = material_source
+    result.warnings = strip_material_warnings(result.warnings)
+    warning = material_warning(material_source, material_key)
+    if warning:
+        result.warnings.append(warning)
 
     result = apply_pricing(result, items, cfg.get("materials", {}), cfg.get("pricing", {}))
     if ov and ov.get("coeff") and result.material_cost is not None:

@@ -182,6 +182,7 @@ def apply_edits(results, df, cfg):
         overrides.update(name, {
             "od": r.od, "id": r.id, "height": r.height,
             "material_key": material_override,
+            "material_source": "manual" if material_override else None,
             "volume_override": r.volume_override,
             "coeff": user_coeff,
         })

@@ -106,3 +106,76 @@ def test_cache_hit_unknown_material_prices_zero(tmp_path, monkeypatch):
     assert out.material_source == "none"
     assert out.unit_price == 0.0
     assert out.status == "未识别材质"
+
+
+def test_legacy_override_conflicting_with_filename_is_ignored(tmp_path, monkeypatch):
+    """旧版 overrides 会把默认 RBSIC 写进去，不能覆盖文件名里的 SSIC。"""
+    img = tmp_path / "D-1877-551-D SSIC.jpg"
+    img.write_bytes(b"fake-image")
+
+    monkeypatch.setattr(pipeline, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(
+        pipeline.overrides, "get",
+        lambda name: {"material_key": "RBSIC"},
+    )
+
+    result_file, lines_file = pipeline._cache_paths(pipeline._cache_key(img))
+    lines_file.write_text("[]", encoding="utf-8")
+    cached = DrawingResult(
+        file=str(img), material="", material_key="RBSIC",
+        od=100.0, id=50.0, height=20.0,
+    )
+    result_file.write_text(json.dumps(cached.to_dict(), ensure_ascii=False), encoding="utf-8")
+
+    out = pipeline.process_drawing(img, _cfg(), use_cache=True)
+
+    assert out.material_key == "SSIC"
+    assert out.material_source == "filename"
+
+
+def test_new_manual_override_wins(tmp_path, monkeypatch):
+    img = tmp_path / "D-1877-551-D SSIC.jpg"
+    img.write_bytes(b"fake-image")
+
+    monkeypatch.setattr(pipeline, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(
+        pipeline.overrides, "get",
+        lambda name: {"material_key": "RBSIC", "material_source": "manual"},
+    )
+
+    result_file, lines_file = pipeline._cache_paths(pipeline._cache_key(img))
+    lines_file.write_text("[]", encoding="utf-8")
+    cached = DrawingResult(
+        file=str(img), material="", material_key="SSIC",
+        od=100.0, id=50.0, height=20.0,
+    )
+    result_file.write_text(json.dumps(cached.to_dict(), ensure_ascii=False), encoding="utf-8")
+
+    out = pipeline.process_drawing(img, _cfg(), use_cache=True)
+
+    assert out.material_key == "RBSIC"
+    assert out.material_source == "manual"
+
+
+def test_legacy_override_kept_when_no_hint(tmp_path, monkeypatch):
+    img = tmp_path / "drawing-01.jpg"
+    img.write_bytes(b"fake-image")
+
+    monkeypatch.setattr(pipeline, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(
+        pipeline.overrides, "get",
+        lambda name: {"material_key": "RBSIC"},
+    )
+
+    result_file, lines_file = pipeline._cache_paths(pipeline._cache_key(img))
+    lines_file.write_text("[]", encoding="utf-8")
+    cached = DrawingResult(
+        file=str(img), material="", material_key="RBSIC",
+        od=100.0, id=50.0, height=20.0,
+    )
+    result_file.write_text(json.dumps(cached.to_dict(), ensure_ascii=False), encoding="utf-8")
+
+    out = pipeline.process_drawing(img, _cfg(), use_cache=True)
+
+    assert out.material_key == "RBSIC"
+    assert out.material_source == "manual"
