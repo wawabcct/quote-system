@@ -125,6 +125,22 @@ def test_unrecognized_material_writes_zero_price_formula(tmp_path):
     assert ws[f"V{row}"].value.startswith("=")
 
 
+def test_inferred_material_warning_is_kept(tmp_path):
+    res = _sample()
+    res.material = ""
+    res.material_source = "filename"
+    res.status = "需复核"
+    res.warnings = ["图纸未标注材质，已按文件名推断为 RBSIC，请核对"]
+
+    out = export_quote([res], tmp_path / "quote.xlsx", CFG)
+    ws = load_workbook(out)["报价单"]
+    row = DATA_START_ROW
+
+    assert "文件名" in ws[f"X{row}"].value
+    assert "W" in ws[f"T{row}"].value
+    assert "X" in ws[f"V{row}"].value
+
+
 def test_parameter_sheet_lists_inputs(tmp_path):
     out = export_quote([_sample()], tmp_path / "quote.xlsx", CFG)
     ws = load_workbook(out)["参数说明"]

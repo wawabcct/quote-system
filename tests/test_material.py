@@ -6,6 +6,7 @@ from src.material import (
     resolve_material,
     resolve_material_with_fallback,
     strip_material_warnings,
+    strip_unrecognized_warning,
 )
 from src.models import DrawingResult
 from src.pricing import apply_pricing, get_material
@@ -123,3 +124,15 @@ def test_strip_material_warnings():
         "外径不大于内径，请复核规格",
     ]
     assert strip_material_warnings(warnings) == ["外径不大于内径，请复核规格"]
+
+
+def test_strip_unrecognized_warning_keeps_inferred_note():
+    warnings = [
+        "未识别到材质，请人工选择材质后报价（当前单价按 0 计）",
+        "图纸未标注材质，已按文件名推断为 SSIC，请核对",
+        "外径不大于内径，请复核规格",
+    ]
+    assert strip_unrecognized_warning(warnings) == [
+        "图纸未标注材质，已按文件名推断为 SSIC，请核对",
+        "外径不大于内径，请复核规格",
+    ]

@@ -21,6 +21,7 @@ from src.material import (
     UNKNOWN_STATUS,
     material_warning,
     strip_material_warnings,
+    strip_unrecognized_warning,
 )
 from src.models import DrawingResult
 from src.pipeline import process_drawing, repricing_from_cache, reprice
@@ -461,8 +462,21 @@ def render_quote(results, cfg):
         m = mats.get(key, {}) if key else {}
         density = m.get("density_g_cm3") if key else None
         price_kg = m.get("price_per_kg") if key else None
-        od, id_, h = row.get("外径mm"), row.get("内径mm"), row.get("高mm")
-        vol = row["体积覆盖"] if pd.notna(row.get("体积覆盖")) and row["体积覆盖"] else ring_volume_cm3(od, id_, h)
+
+        def _positive(v):
+            if v is None or not pd.notna(v):
+                return None
+            try:
+                v = float(v)
+            except (TypeError, ValueError):
+                return None
+            return v if v > 0 else None
+
+        od = _positive(row.get("外径mm"))
+        id_ = _positive(row.get("内径mm"))
+        h = _positive(row.get("高mm"))
+        vol_override = _positive(row.get("体积覆盖"))
+        vol = vol_override or ring_volume_cm3(od, id_, h)
         w = weight_g(vol, density) if vol and density else None
         cost = round(w / 1000 * price_kg, 2) if w and price_kg else None
         coeff = row["报价系数"] if pd.notna(row["报价系数"]) else 1.0
@@ -478,7 +492,7 @@ def render_quote(results, cfg):
         else:
             unit_price = round(max(cost * coeff + fixed_fee, min_price), 2) if cost is not None else None
         recalc.at[idx, "单价元/件"] = unit_price
-        base_warnings = strip_material_warnings(
+        base_warnings = strip_unrecognized_warning(
             [w for w in str(row.get("备注") or "").split("；") if w]
         )
         recalc.at[idx, "状态"] = status_for(

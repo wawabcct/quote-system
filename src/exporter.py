@@ -14,7 +14,12 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from .material import UNRECOGNIZED, UNKNOWN_STATUS, material_warning, strip_material_warnings
+from .material import (
+    UNRECOGNIZED,
+    UNKNOWN_STATUS,
+    material_warning,
+    strip_unrecognized_warning,
+)
 from .models import DrawingResult
 from .pricing import status_for
 
@@ -254,7 +259,7 @@ def export_quote(results: Sequence[DrawingResult], path: str | Path, cfg: Dict[s
             fill = BAD_FILL
 
         coeff = res.coeff if res.coeff is not None else 1.0
-        base_warnings = strip_material_warnings(res.warnings)
+        base_warnings = strip_unrecognized_warning(res.warnings)
         note = "；".join(base_warnings)
         failed = res.status == "识别失败"
         base_status = "识别失败" if failed else status_for(

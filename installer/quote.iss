@@ -1,9 +1,9 @@
-; Inno Setup 安装包脚本
+﻿; Inno Setup 安装包脚本
 ; 编译前先执行 build_win.ps1 生成 dist\QuoteSystem
 ; 用 Inno Setup Compiler 打开本文件并 Build，产物在 installer\output
 
 #define AppName "图纸智能报价系统"
-#define AppVersion "1.1.2"
+#define AppVersion "1.1.3"
 #define AppPublisher "wawabcct"
 #define AppExe "QuoteSystem.exe"
 

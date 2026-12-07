@@ -1,4 +1,4 @@
-# One-click release sync: build -> local deploy -> git commit/push -> tag -> GitHub Release
+﻿# One-click release sync: build -> local deploy -> git commit/push -> tag -> GitHub Release
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File .\sync_release.ps1 -Version v1.0.1
 #   powershell -ExecutionPolicy Bypass -File .\sync_release.ps1 -SkipBuild -Version v1.0.1
@@ -50,10 +50,24 @@ Write-Host "[4/6] Deploy to $localTarget ..." -ForegroundColor Cyan
 New-Item -ItemType Directory -Force $localTarget | Out-Null
 $src = Join-Path $root "dist\QuoteSystem"
 $excludeDirs = @((Join-Path $src "config"), (Join-Path $src "data"))
-robocopy $src $localTarget /E /XD $excludeDirs /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy $src $localTarget /E /IS /XD $excludeDirs /NFL /NDL /NJH /NJS /NP | Out-Null
 $rc = $LASTEXITCODE
 if ($rc -ge 8) { Write-Host "DEPLOY FAILED (robocopy exit $rc). Close QuoteSystem.exe and retry." -ForegroundColor Red; exit 1 }
 Set-Content -Path (Join-Path $localTarget "portable.flag") -Value "portable" -Encoding ASCII
+
+# 校验 exe 确实已刷新；robocopy 偶尔会因时间戳判断跳过
+$srcExe = Get-Item (Join-Path $src "QuoteSystem.exe")
+$dstExe = Get-Item (Join-Path $localTarget "QuoteSystem.exe") -ErrorAction SilentlyContinue
+if (-not $dstExe -or $dstExe.LastWriteTime -lt $srcExe.LastWriteTime) {
+    Write-Host "  exe not refreshed, retrying with Copy-Item..." -ForegroundColor Yellow
+    Copy-Item (Join-Path $src "QuoteSystem.exe") (Join-Path $localTarget "QuoteSystem.exe") -Force
+    robocopy $src $localTarget /E /IS /XD $excludeDirs /NFL /NDL /NJH /NJS /NP | Out-Null
+}
+$dstExe = Get-Item (Join-Path $localTarget "QuoteSystem.exe") -ErrorAction SilentlyContinue
+if (-not $dstExe -or $dstExe.LastWriteTime -lt $srcExe.LastWriteTime) {
+    Write-Host "DEPLOY FAILED: local exe is stale ($localTarget)" -ForegroundColor Red
+    exit 1
+}
 if (-not (Test-Path (Join-Path $localTarget "QuoteSystem.exe"))) { Write-Host "DEPLOY FAILED" -ForegroundColor Red; exit 1 }
 
 # 5. Git commit + push + tag

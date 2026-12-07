@@ -114,3 +114,11 @@ def is_material_warning(text: str) -> bool:
 
 def strip_material_warnings(warnings: Optional[Sequence[str]]) -> List[str]:
     return [w for w in (warnings or []) if not is_material_warning(w)]
+
+
+def strip_unrecognized_warning(warnings: Optional[Sequence[str]]) -> List[str]:
+    """只去掉「未识别」提示，保留文件名/文件夹推断的「请核对」提示。"""
+    return [
+        w for w in (warnings or [])
+        if not (w or "").startswith("未识别到材质")
+    ]
