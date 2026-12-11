@@ -1,0 +1,857 @@
+{
+  "quote_prefix": "DX-QT-",
+  "supplier_name": "浙江东新新材料科技有限公司",
+  "default_customer_name": "客户待填",
+  "default_author": "工艺报价员",
+  "materials": [
+    {
+      "name": "RBSiC",
+      "category": "陶瓷",
+      "finished_density": 3.05,
+      "pressed_density": 2.6,
+      "price_per_kg": 195.0,
+      "difficulty_factor": 1.0,
+      "loss_rate": 0.06,
+      "shrink_od": 1.002,
+      "shrink_id": 1.002,
+      "shrink_h": 1.004,
+      "iso_shrink_od": 1.002,
+      "iso_shrink_id": 1.002,
+      "iso_shrink_h": 1.004,
+      "slot_width_shrink": 1.002,
+      "slot_dist_shrink": 1.002,
+      "extra_od_id_allowance": 0.0,
+      "force_isostatic": false,
+      "notes": "反应烧结碳化硅（Q/DX04-38-2025）"
+    },
+    {
+      "name": "DX101A",
+      "category": "陶瓷",
+      "finished_density": 3.05,
+      "pressed_density": 2.6,
+      "price_per_kg": 225.0,
+      "difficulty_factor": 1.05,
+      "loss_rate": 0.07,
+      "shrink_od": 1.0,
+      "shrink_id": 1.0,
+      "shrink_h": 1.0,
+      "iso_shrink_od": 1.0,
+      "iso_shrink_id": 1.0,
+      "iso_shrink_h": 1.0,
+      "slot_width_shrink": 1.0,
+      "slot_dist_shrink": 0.9993,
+      "extra_od_id_allowance": 0.0,
+      "force_isostatic": false,
+      "notes": "退火胀大万分之七，内外径不乘收缩比，槽距/孔距*0.9993"
+    },
+    {
+      "name": "SSiC(双向压常规)",
+      "category": "陶瓷",
+      "finished_density": 3.11,
+      "pressed_density": 1.93,
+      "price_per_kg": 290.0,
+      "difficulty_factor": 1.22,
+      "loss_rate": 0.1,
+      "shrink_od": 1.2,
+      "shrink_id": 1.195,
+      "shrink_h": 1.22,
+      "iso_shrink_od": 1.188,
+      "iso_shrink_id": 1.181,
+      "iso_shrink_h": 1.2,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.0,
+      "force_isostatic": false,
+      "notes": "无压烧结碳化硅（常规压制密度 1.92-1.94 g/cm³）"
+    },
+    {
+      "name": "SSiC(双向压高密度1.97-1.99)",
+      "category": "陶瓷",
+      "finished_density": 3.11,
+      "pressed_density": 1.98,
+      "price_per_kg": 315.0,
+      "difficulty_factor": 1.28,
+      "loss_rate": 0.1,
+      "shrink_od": 1.19,
+      "shrink_id": 1.186,
+      "shrink_h": 1.2,
+      "iso_shrink_od": 1.188,
+      "iso_shrink_id": 1.181,
+      "iso_shrink_h": 1.2,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.0,
+      "force_isostatic": false,
+      "notes": "无压烧结高密度（压制密度 1.97-1.99 g/cm³）"
+    },
+    {
+      "name": "SSiC(等静压)",
+      "category": "陶瓷",
+      "finished_density": 3.11,
+      "pressed_density": 1.95,
+      "price_per_kg": 310.0,
+      "difficulty_factor": 1.25,
+      "loss_rate": 0.1,
+      "shrink_od": 1.188,
+      "shrink_id": 1.181,
+      "shrink_h": 1.2,
+      "iso_shrink_od": 1.188,
+      "iso_shrink_id": 1.181,
+      "iso_shrink_h": 1.2,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.0,
+      "force_isostatic": true,
+      "notes": "无压烧结等静压（OD>=120 或 H>=30 默认采用）"
+    },
+    {
+      "name": "SSiC+P",
+      "category": "陶瓷",
+      "finished_density": 3.1,
+      "pressed_density": 1.95,
+      "price_per_kg": 340.0,
+      "difficulty_factor": 1.3,
+      "loss_rate": 0.11,
+      "shrink_od": 1.187,
+      "shrink_id": 1.187,
+      "shrink_h": 1.21,
+      "iso_shrink_od": 1.185,
+      "iso_shrink_id": 1.18,
+      "iso_shrink_h": 1.2,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.0,
+      "force_isostatic": false,
+      "notes": "SSIC+P（含孔隙/润滑改进）"
+    },
+    {
+      "name": "SSiC+G+P",
+      "category": "陶瓷",
+      "finished_density": 2.95,
+      "pressed_density": 1.96,
+      "price_per_kg": 380.0,
+      "difficulty_factor": 1.35,
+      "loss_rate": 0.12,
+      "shrink_od": 1.17,
+      "shrink_id": 1.145,
+      "shrink_h": 1.156,
+      "iso_shrink_od": 1.17,
+      "iso_shrink_id": 1.145,
+      "iso_shrink_h": 1.156,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.5,
+      "force_isostatic": true,
+      "notes": "SSIC+G+P 等静压，内外圆余量额外 +0.5mm"
+    },
+    {
+      "name": "SSiC+G(DX202 10%G)",
+      "category": "陶瓷",
+      "finished_density": 2.92,
+      "pressed_density": 1.96,
+      "price_per_kg": 360.0,
+      "difficulty_factor": 1.32,
+      "loss_rate": 0.12,
+      "shrink_od": 1.166,
+      "shrink_id": 1.166,
+      "shrink_h": 1.191,
+      "iso_shrink_od": 1.166,
+      "iso_shrink_id": 1.166,
+      "iso_shrink_h": 1.191,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.5,
+      "force_isostatic": true,
+      "notes": "DX202 (0#粉, 10%G) 等静压，内外圆余量+0.5mm"
+    },
+    {
+      "name": "SSiC+G(DX202A 5%G)",
+      "category": "陶瓷",
+      "finished_density": 2.98,
+      "pressed_density": 1.96,
+      "price_per_kg": 350.0,
+      "difficulty_factor": 1.3,
+      "loss_rate": 0.11,
+      "shrink_od": 1.175,
+      "shrink_id": 1.17,
+      "shrink_h": 1.191,
+      "iso_shrink_od": 1.175,
+      "iso_shrink_id": 1.17,
+      "iso_shrink_h": 1.191,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.5,
+      "force_isostatic": true,
+      "notes": "DX202A (5%G) 等静压，内外圆余量+0.5mm"
+    },
+    {
+      "name": "SSiC+G(DX202B 10%G)",
+      "category": "陶瓷",
+      "finished_density": 2.92,
+      "pressed_density": 1.96,
+      "price_per_kg": 360.0,
+      "difficulty_factor": 1.32,
+      "loss_rate": 0.12,
+      "shrink_od": 1.165,
+      "shrink_id": 1.165,
+      "shrink_h": 1.191,
+      "iso_shrink_od": 1.165,
+      "iso_shrink_id": 1.165,
+      "iso_shrink_h": 1.191,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.5,
+      "force_isostatic": true,
+      "notes": "DX202B (10%G) 等静压，内外圆余量+0.5mm"
+    },
+    {
+      "name": "SSiC+G(DX202C 15%G)",
+      "category": "陶瓷",
+      "finished_density": 2.86,
+      "pressed_density": 1.95,
+      "price_per_kg": 375.0,
+      "difficulty_factor": 1.34,
+      "loss_rate": 0.12,
+      "shrink_od": 1.155,
+      "shrink_id": 1.15,
+      "shrink_h": 1.191,
+      "iso_shrink_od": 1.155,
+      "iso_shrink_id": 1.15,
+      "iso_shrink_h": 1.191,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.5,
+      "force_isostatic": true,
+      "notes": "DX202C (15%G) 等静压，内外圆余量+0.5mm"
+    },
+    {
+      "name": "SSiC+G(DX202D 20%G)",
+      "category": "陶瓷",
+      "finished_density": 2.8,
+      "pressed_density": 1.94,
+      "price_per_kg": 390.0,
+      "difficulty_factor": 1.36,
+      "loss_rate": 0.13,
+      "shrink_od": 1.153,
+      "shrink_id": 1.145,
+      "shrink_h": 1.191,
+      "iso_shrink_od": 1.153,
+      "iso_shrink_id": 1.145,
+      "iso_shrink_h": 1.191,
+      "slot_width_shrink": 1.2,
+      "slot_dist_shrink": 0.0,
+      "extra_od_id_allowance": 0.5,
+      "force_isostatic": true,
+      "notes": "DX202D (20%G) 等静压，内外圆余量+0.5mm"
+    },
+    {
+      "name": "硬质合金YG6",
+      "category": "硬质合金",
+      "finished_density": 14.9,
+      "pressed_density": 9.2,
+      "price_per_kg": 520.0,
+      "difficulty_factor": 1.45,
+      "loss_rate": 0.05,
+      "shrink_od": 1.22,
+      "shrink_id": 1.22,
+      "shrink_h": 1.22,
+      "iso_shrink_od": 1.22,
+      "iso_shrink_id": 1.22,
+      "iso_shrink_h": 1.22,
+      "slot_width_shrink": 1.22,
+      "slot_dist_shrink": 1.22,
+      "extra_od_id_allowance": 0.0,
+      "force_isostatic": false,
+      "notes": "可扩展硬质合金对比报价"
+    },
+    {
+      "name": "304不锈钢",
+      "category": "金属",
+      "finished_density": 7.93,
+      "pressed_density": 7.93,
+      "price_per_kg": 32.0,
+      "difficulty_factor": 0.75,
+      "loss_rate": 0.03,
+      "shrink_od": 1.0,
+      "shrink_id": 1.0,
+      "shrink_h": 1.0,
+      "iso_shrink_od": 1.0,
+      "iso_shrink_id": 1.0,
+      "iso_shrink_h": 1.0,
+      "slot_width_shrink": 1.0,
+      "slot_dist_shrink": 1.0,
+      "extra_od_id_allowance": 0.0,
+      "force_isostatic": false,
+      "notes": "通用金属机加工件"
+    },
+    {
+      "name": "316L不锈钢",
+      "category": "金属",
+      "finished_density": 7.98,
+      "pressed_density": 7.98,
+      "price_per_kg": 46.0,
+      "difficulty_factor": 0.82,
+      "loss_rate": 0.03,
+      "shrink_od": 1.0,
+      "shrink_id": 1.0,
+      "shrink_h": 1.0,
+      "iso_shrink_od": 1.0,
+      "iso_shrink_id": 1.0,
+      "iso_shrink_h": 1.0,
+      "slot_width_shrink": 1.0,
+      "slot_dist_shrink": 1.0,
+      "extra_od_id_allowance": 0.0,
+      "force_isostatic": false,
+      "notes": "耐腐蚀不锈钢件"
+    }
+  ],
+  "rbsic_allowances": [
+    {
+      "d_min": 0,
+      "d_max": 50,
+      "od_id_allowance": 0.4,
+      "h_le30_allowance": 0.5,
+      "h_gt30_allowance": 0.6,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 50,
+      "d_max": 100,
+      "od_id_allowance": 0.5,
+      "h_le30_allowance": 0.5,
+      "h_gt30_allowance": 0.6,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 100,
+      "d_max": 150,
+      "od_id_allowance": 0.6,
+      "h_le30_allowance": 0.6,
+      "h_gt30_allowance": 0.7,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 150,
+      "d_max": 200,
+      "od_id_allowance": 0.7,
+      "h_le30_allowance": 0.6,
+      "h_gt30_allowance": 0.7,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 200,
+      "d_max": 250,
+      "od_id_allowance": 0.8,
+      "h_le30_allowance": 0.8,
+      "h_gt30_allowance": 0.9,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 250,
+      "d_max": 300,
+      "od_id_allowance": 0.9,
+      "h_le30_allowance": 0.8,
+      "h_gt30_allowance": 0.9,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 300,
+      "d_max": 350,
+      "od_id_allowance": 1.0,
+      "h_le30_allowance": 1.0,
+      "h_gt30_allowance": 1.1,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 350,
+      "d_max": 400,
+      "od_id_allowance": 1.1,
+      "h_le30_allowance": 1.0,
+      "h_gt30_allowance": 1.1,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 400,
+      "d_max": 450,
+      "od_id_allowance": 1.2,
+      "h_le30_allowance": 1.2,
+      "h_gt30_allowance": 1.3,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 450,
+      "d_max": 500,
+      "od_id_allowance": 1.4,
+      "h_le30_allowance": 1.2,
+      "h_gt30_allowance": 1.3,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 500,
+      "d_max": 550,
+      "od_id_allowance": 1.6,
+      "h_le30_allowance": 1.4,
+      "h_gt30_allowance": 1.5,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 550,
+      "d_max": 600,
+      "od_id_allowance": 1.8,
+      "h_le30_allowance": 1.4,
+      "h_gt30_allowance": 1.5,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 600,
+      "d_max": 99999,
+      "od_id_allowance": 2.0,
+      "h_le30_allowance": 1.6,
+      "h_gt30_allowance": 1.7,
+      "tol_note": "+0.1"
+    }
+  ],
+  "ssic_od_id_allowances": [
+    {
+      "d_min": 0,
+      "d_max": 30,
+      "od_id_allowance": 0.6,
+      "tol_note": "+0.1"
+    },
+    {
+      "d_min": 30,
+      "d_max": 50,
+      "od_id_allowance": 1.0,
+      "tol_note": "±0.2"
+    },
+    {
+      "d_min": 50,
+      "d_max": 80,
+      "od_id_allowance": 1.2,
+      "tol_note": "±0.2"
+    },
+    {
+      "d_min": 80,
+      "d_max": 120,
+      "od_id_allowance": 1.5,
+      "tol_note": "±0.3"
+    },
+    {
+      "d_min": 120,
+      "d_max": 180,
+      "od_id_allowance": 2.0,
+      "tol_note": "±0.4"
+    },
+    {
+      "d_min": 180,
+      "d_max": 250,
+      "od_id_allowance": 2.5,
+      "tol_note": "±0.5"
+    },
+    {
+      "d_min": 250,
+      "d_max": 300,
+      "od_id_allowance": 3.0,
+      "tol_note": "±0.8"
+    },
+    {
+      "d_min": 300,
+      "d_max": 350,
+      "od_id_allowance": 3.5,
+      "tol_note": "±1"
+    },
+    {
+      "d_min": 350,
+      "d_max": 400,
+      "od_id_allowance": 4.0,
+      "tol_note": "±2"
+    },
+    {
+      "d_min": 400,
+      "d_max": 450,
+      "od_id_allowance": 4.5,
+      "tol_note": "±2"
+    },
+    {
+      "d_min": 450,
+      "d_max": 500,
+      "od_id_allowance": 5.0,
+      "tol_note": "±2"
+    },
+    {
+      "d_min": 500,
+      "d_max": 550,
+      "od_id_allowance": 5.5,
+      "tol_note": "±2.5"
+    },
+    {
+      "d_min": 550,
+      "d_max": 99999,
+      "od_id_allowance": 6.0,
+      "tol_note": "±2.5"
+    }
+  ],
+  "ssic_face_allowances": [
+    {
+      "d_min": 0,
+      "d_max": 120,
+      "h_min": 0,
+      "h_max": 30,
+      "single_face": 0.5,
+      "double_thin_wall": 1.0,
+      "double_thick_wall": 0.8
+    },
+    {
+      "d_min": 0,
+      "d_max": 120,
+      "h_min": 30,
+      "h_max": 90,
+      "single_face": 1.0,
+      "double_thin_wall": 2.0,
+      "double_thick_wall": 1.6
+    },
+    {
+      "d_min": 0,
+      "d_max": 120,
+      "h_min": 90,
+      "h_max": 150,
+      "single_face": 1.25,
+      "double_thin_wall": 2.5,
+      "double_thick_wall": 2.0
+    },
+    {
+      "d_min": 120,
+      "d_max": 180,
+      "h_min": 0,
+      "h_max": 30,
+      "single_face": 0.75,
+      "double_thin_wall": 1.5,
+      "double_thick_wall": 1.2
+    },
+    {
+      "d_min": 120,
+      "d_max": 180,
+      "h_min": 30,
+      "h_max": 100,
+      "single_face": 1.0,
+      "double_thin_wall": 2.0,
+      "double_thick_wall": 1.6
+    },
+    {
+      "d_min": 180,
+      "d_max": 250,
+      "h_min": 0,
+      "h_max": 99999,
+      "single_face": 1.0,
+      "double_thin_wall": 2.0,
+      "double_thick_wall": 1.6
+    },
+    {
+      "d_min": 250,
+      "d_max": 300,
+      "h_min": 0,
+      "h_max": 99999,
+      "single_face": 1.0,
+      "double_thin_wall": 2.0,
+      "double_thick_wall": 1.6
+    },
+    {
+      "d_min": 300,
+      "d_max": 350,
+      "h_min": 0,
+      "h_max": 99999,
+      "single_face": 1.25,
+      "double_thin_wall": 2.5,
+      "double_thick_wall": 2.5
+    },
+    {
+      "d_min": 350,
+      "d_max": 400,
+      "h_min": 0,
+      "h_max": 99999,
+      "single_face": 1.5,
+      "double_thin_wall": 3.0,
+      "double_thick_wall": 3.0
+    },
+    {
+      "d_min": 400,
+      "d_max": 450,
+      "h_min": 0,
+      "h_max": 99999,
+      "single_face": 1.5,
+      "double_thin_wall": 3.0,
+      "double_thick_wall": 3.0
+    },
+    {
+      "d_min": 450,
+      "d_max": 500,
+      "h_min": 0,
+      "h_max": 99999,
+      "single_face": 2.0,
+      "double_thin_wall": 4.0,
+      "double_thick_wall": 4.0
+    },
+    {
+      "d_min": 500,
+      "d_max": 550,
+      "h_min": 0,
+      "h_max": 99999,
+      "single_face": 2.5,
+      "double_thin_wall": 5.0,
+      "double_thick_wall": 5.0
+    },
+    {
+      "d_min": 550,
+      "d_max": 99999,
+      "h_min": 0,
+      "h_max": 99999,
+      "single_face": 3.0,
+      "double_thin_wall": 5.0,
+      "double_thick_wall": 5.0
+    }
+  ],
+  "ssic_slot_allowances": [
+    {
+      "d_min": 0,
+      "d_max": 100,
+      "slot_width": 0.6,
+      "slot_dist_single": 0.3,
+      "slot_depth": 0.3
+    },
+    {
+      "d_min": 100,
+      "d_max": 200,
+      "slot_width": 0.8,
+      "slot_dist_single": 0.5,
+      "slot_depth": 0.3
+    },
+    {
+      "d_min": 200,
+      "d_max": 300,
+      "slot_width": 1.0,
+      "slot_dist_single": 0.5,
+      "slot_depth": 0.3
+    },
+    {
+      "d_min": 300,
+      "d_max": 400,
+      "slot_width": 1.5,
+      "slot_dist_single": 0.8,
+      "slot_depth": 0.4
+    },
+    {
+      "d_min": 400,
+      "d_max": 99999,
+      "slot_width": 2.0,
+      "slot_dist_single": 1.0,
+      "slot_depth": 0.5
+    }
+  ],
+  "full_grind_units": [
+    "A01",
+    "B02",
+    "B05",
+    "G01",
+    "G04",
+    "G22",
+    "G34",
+    "K08",
+    "K147",
+    "Y25",
+    "DX083",
+    "DX001-备货",
+    "F83",
+    "F23",
+    "DX886-04",
+    "C33",
+    "C34",
+    "C47",
+    "C43",
+    "C20-BT",
+    "C20-HX",
+    "C67",
+    "C69",
+    "C01",
+    "C65",
+    "Y44",
+    "Y180",
+    "Y157",
+    "Y142",
+    "Y220",
+    "Y221",
+    "Y223",
+    "L04",
+    "L69",
+    "E45",
+    "F74",
+    "F87",
+    "Y93",
+    "E106",
+    "E103",
+    "E111",
+    "E10",
+    "M19",
+    "K14"
+  ],
+  "pricing": {
+    "currency": "CNY",
+    "tax_rate": 0.13,
+    "profit_rate": 0.15,
+    "mgmt_rate": 0.08,
+    "material_util_factor": 1.08,
+    "forming_base_fee": 8.0,
+    "forming_per_kg_fee": 18.0,
+    "isostatic_coeff": 1.35,
+    "high_density_coeff": 1.18,
+    "sintering_per_kg_fee": 35.0,
+    "turning_base_fee": 10.0,
+    "turning_per_cm3_fee": 0.12,
+    "step_fee": 6.0,
+    "ring_groove_fee": 12.0,
+    "hole_fee": 4.5,
+    "slot_fee": 5.5,
+    "fine_mill_slot_fee": 18.0,
+    "grinding_base_fee": 15.0,
+    "grinding_per_cm2_fee": 0.18,
+    "full_grind_coeff": 1.3,
+    "double_face_grind_fee": 12.0,
+    "polish_single_fee": 18.0,
+    "polish_double_fee": 34.0,
+    "laser_mark_fee": 2.0,
+    "blister_pack_fee": 2.5,
+    "full_inspect_fee": 4.0,
+    "min_unit_price": 25.0,
+    "dim_tol_tiers": [
+      {
+        "label": "超高精级 (<=0.01mm)",
+        "threshold": 0.01,
+        "factor": 1.35,
+        "extra_fee": 8.0
+      },
+      {
+        "label": "精密级 (<=0.03mm)",
+        "threshold": 0.03,
+        "factor": 1.2,
+        "extra_fee": 3.0
+      },
+      {
+        "label": "高精度级 (<=0.05mm)",
+        "threshold": 0.05,
+        "factor": 1.1,
+        "extra_fee": 0.0
+      },
+      {
+        "label": "常规级 (<=0.10mm)",
+        "threshold": 0.1,
+        "factor": 1.0,
+        "extra_fee": 0.0
+      },
+      {
+        "label": "宽松级 (>0.10mm)",
+        "threshold": 99999.0,
+        "factor": 0.95,
+        "extra_fee": 0.0
+      }
+    ],
+    "geom_tol_tiers": [
+      {
+        "label": "极严跳动/同轴 (<=0.01mm)",
+        "threshold": 0.01,
+        "factor": 1.25,
+        "extra_fee": 6.0
+      },
+      {
+        "label": "严控形位 (<=0.03mm)",
+        "threshold": 0.03,
+        "factor": 1.12,
+        "extra_fee": 2.0
+      },
+      {
+        "label": "常规形位 (<=0.05mm)",
+        "threshold": 0.05,
+        "factor": 1.05,
+        "extra_fee": 0.0
+      },
+      {
+        "label": "一般/未注 (>0.05mm)",
+        "threshold": 99999.0,
+        "factor": 1.0,
+        "extra_fee": 0.0
+      }
+    ],
+    "ra_tiers": [
+      {
+        "label": "镜面抛光 Ra<=0.1",
+        "threshold": 0.1,
+        "factor": 1.25,
+        "extra_fee": 5.0
+      },
+      {
+        "label": "超精磨 Ra<=0.4",
+        "threshold": 0.4,
+        "factor": 1.15,
+        "extra_fee": 2.0
+      },
+      {
+        "label": "精磨 Ra<=0.8",
+        "threshold": 0.8,
+        "factor": 1.08,
+        "extra_fee": 0.0
+      },
+      {
+        "label": "常规磨 Ra<=1.6",
+        "threshold": 1.6,
+        "factor": 1.0,
+        "extra_fee": 0.0
+      },
+      {
+        "label": "粗加工 Ra>1.6",
+        "threshold": 99999.0,
+        "factor": 0.95,
+        "extra_fee": 0.0
+      }
+    ],
+    "qty_tiers": [
+      {
+        "label": "打样/极小批 (<10件)",
+        "threshold": 1,
+        "factor": 1.4,
+        "extra_fee": 0.0
+      },
+      {
+        "label": "小批量 (10-49件)",
+        "threshold": 10,
+        "factor": 1.15,
+        "extra_fee": 0.0
+      },
+      {
+        "label": "标准批 (50-199件)",
+        "threshold": 50,
+        "factor": 1.0,
+        "extra_fee": 0.0
+      },
+      {
+        "label": "中大批量 (200-999件)",
+        "threshold": 200,
+        "factor": 0.9,
+        "extra_fee": 0.0
+      },
+      {
+        "label": "大宗长协 (>=1000件)",
+        "threshold": 1000,
+        "factor": 0.82,
+        "extra_fee": 0.0
+      }
+    ]
+  },
+  "recognition": {
+    "mode": "offline_ocr",
+    "ocr_max_side": 2400,
+    "pdf_dpi": 220,
+    "ollama_url": "http://127.0.0.1:11434",
+    "ollama_model": "qwen2.5vl:7b",
+    "ollama_timeout": 120,
+    "ollama_prompt": "你是资深机械工艺与密封环图纸审核工程师。请识别这张机加工图纸中的关键参数并返回严格JSON，字段包括: drawing_no, part_name, customer_unit, material, od, id_val, height, step_count, ring_groove_count, hole_count, slot_count, tightest_dim_tol, tightest_geom_tol, surface_ra, polish_level, is_double_grind, has_marking, has_special_pack, notes, dimensions(数组,每项含 raw_text, feature_type, nominal, tol_upper, tol_lower, need_grind)。",
+    "skip_reference_images": true
+  }
+}

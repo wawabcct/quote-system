@@ -1,30 +1,30 @@
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
-
-# 虚拟环境
 .venv/
+venv/
 
-# 识别缓存与报价输出（含图纸信息，不入库）
-data/cache/
-data/output/
-data/logs/
-
-# 人工修正记录：纳入版本管理（随仓库同步），勿忽略
-
-# 打包产物
-build/
+# 打包与构建产物（体积过大，通过 GitHub Releases 分发，不入库）
 dist/
-installer/output/
-*.zip
-build_log*.txt
+build/
+_dist_staging/
+_pyi_work/
 *.spec
+*.zip
+*.exe
+build_log*.txt
 
-# 编辑器 / 系统
+# 运行时用户配置、历史报价记录与输出产物（含本地/客户数据，不入库）
+output/
+config/user_config.json
+config/quote_records.json
+*.qproj.json
+*.log
+
+# 编辑器与系统文件
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-release_*.log
-sync_release*.log

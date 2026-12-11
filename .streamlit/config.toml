@@ -1,6 +1,0 @@
-[client]
-# 隐藏右上角 Deploy / 菜单，避免误把本地应用发布到 Streamlit Cloud
-toolbarMode = "minimal"
-
-[browser]
-gatherUsageStats = false
